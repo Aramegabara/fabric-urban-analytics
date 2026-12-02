@@ -22,9 +22,6 @@
 
 # MARKDOWN ********************
 
-
-# MARKDOWN ********************
-
 # # Silver layer
 # 
 # Reads lh_bronze, writes clean typed tables to lh_silver.
@@ -395,6 +392,45 @@ sensors_silver = (
 
 print(sensors_silver.count())
 sensors_silver.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("silver_sensors")
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+import os
+import shutil
+
+OUT = "/lakehouse/default/Files/export"
+os.makedirs(OUT, exist_ok=True)
+
+GOLD_ROOT = f"{ONELAKE}/wh_gold.Warehouse/Tables"
+entries = [e.name.rstrip("/") for e in notebookutils.fs.ls(GOLD_ROOT)]
+base = f"{GOLD_ROOT}/dbo" if "dbo" in entries else GOLD_ROOT
+print(base)
+
+for table in [
+    "DimDate", "DimZone", "DimSensor", "DimFX", "DimGDP",
+    "FactTaxiDaily", "FactAirQualityDaily",
+]:
+    pdf = spark.read.format("delta").load(f"{base}/{table}").toPandas()
+    pdf.to_csv(f"{OUT}/{table}.csv", index=False)
+    print(table, len(pdf))
+
+for table in [
+    "silver_air_quality", "silver_fx", "silver_gdp",
+    "silver_zones", "silver_sensors",
+]:
+    pdf = spark.table(table).toPandas()
+    pdf.to_csv(f"{OUT}/{table}.csv", index=False)
+    print(table, len(pdf))
+
+shutil.make_archive("/lakehouse/default/Files/gold_export", "zip", OUT)
+print("done")
 
 # METADATA ********************
 

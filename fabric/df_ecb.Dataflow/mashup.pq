@@ -5,7 +5,7 @@ shared ecb_fx = let
     Source = Csv.Document(
         Web.Contents(
             "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A",
-            [Query = [format = "csvdata", startPeriod = "2024-01-01", endPeriod = "2026-11-01"]]
+            [Query = [format = "csvdata", startPeriod = "2024-01-01", endPeriod = Date.ToText(Date.From(DateTime.LocalNow()), "yyyy-MM-dd")]]
         ),
         [Delimiter = ",", QuoteStyle = QuoteStyle.Csv]
     ),
